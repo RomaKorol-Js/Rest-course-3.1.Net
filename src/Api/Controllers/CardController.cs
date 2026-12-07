@@ -1,4 +1,5 @@
 using Api.Dtos;
+using Api.Dtos;
 using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.Cards.Commands;
@@ -39,7 +40,8 @@ public class CardsController(ISender sender, ICardQueries cardQueries) : Control
             Description = request.Description,
             Attack = request.Attack,
             Cost = request.Cost,
-            Health = request.Health
+            Health = request.Health,
+            CardDeckType = CardDeckType.From(request.CardDeckType)
         };
 
         var result = await sender.Send(input, cancellationToken);
@@ -60,7 +62,8 @@ public class CardsController(ISender sender, ICardQueries cardQueries) : Control
             Description = request.Description,
             Attack = request.Attack,
             Cost = request.Cost,
-            Health = request.Health
+            Health = request.Health,
+            CardDeckType = CardDeckType.From(request.CardDeckType)
         };
 
         var result = await sender.Send(input, cancellationToken);
@@ -77,4 +80,21 @@ public class CardsController(ISender sender, ICardQueries cardQueries) : Control
 
         return result.Match<IActionResult>(p => NoContent(),e => e.ToObjectResult());
     }
+    [HttpGet("filter")]
+    public async Task<ActionResult<IReadOnlyList<CardDto>>> FilterCards([FromQuery] FilterCardCommand request, CancellationToken cancellationToken)
+    {
+        var cards = await sender.Send(request, cancellationToken);
+        return cards.Select(CardDto.FromDomainModel).ToList();
+    }
+    //[HttpPost("upload-image")
+    //public async Task<ActionResult> UploadImage([FromBody] IFormFile imageFile,CancellationToken cancellationToken)
+    //{
+    //    var input = new UploadCardImageCommand
+    //    {
+    //        FileName = imageFile.Name,
+    //        FileStream = imageFile.OpenReadStream()
+    //    };
+
+    //    return Ok();
+    //}
 }

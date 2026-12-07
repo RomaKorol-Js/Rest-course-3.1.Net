@@ -12,8 +12,6 @@ using Tests.Data.Cards;
 
 namespace Api.Tests.Integration.Cards;
 
-//public class CardControllerTests : BaseIntegrationTest
-//{
     public class CardControllerTests: BaseIntegrationTest, IAsyncLifetime
     {
         private readonly Card _firstTestCard;    

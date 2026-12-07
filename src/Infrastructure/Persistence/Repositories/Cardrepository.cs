@@ -10,7 +10,7 @@ public class CardRepository(ApplicationDbContext context) :
 ICardRepository, ICardQueries
 {
     public async Task<IReadOnlyList<Card>> GetAll(CancellationToken
-   cancellationToken)
+   cancellationToken)   
     {
         return await context.Cards.ToListAsync(cancellationToken);
     }
@@ -45,12 +45,46 @@ cancellationToken);
     public async Task Delete(Card card, CancellationToken cancellationToken)
     {
         context.Cards.Remove(card);
-        //await card.DeleteAsync(cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
     }
+    public async Task<IReadOnlyList<Card>> Filter(
+        string? name,
+        string? description,
+        int? attackFrom,
+        int? attackTo,
+        int? healthFrom,
+        int? healthTo,
+        int? costFrom,
+        int? costTo,
+        CardDeckType? deckType,
+        CancellationToken cancellationToken)
+    {
+        var query = context.Cards.AsQueryable();
+        if (!string.IsNullOrEmpty(name))
+        {
+            var lowerName = name.ToLower();
+            query = query.Where(c => c.Name.ToLower().Contains(lowerName));
+        }
+        if (!string.IsNullOrEmpty(description))
+        {
+            var lowerDescription = description.ToLower();
+            query = query.Where(c => c.Description.ToLower().Contains(lowerDescription));
+        }
+        if (attackFrom.HasValue)
+            query = query.Where(c => c.Attack >= attackFrom.Value);
+        if (attackTo.HasValue)
+            query = query.Where(c => c.Attack <= attackTo.Value);
+        if (healthFrom.HasValue)
+            query = query.Where(c => c.Health >= healthFrom.Value);
+        if (healthTo.HasValue)
+            query = query.Where(c => c.Health <= healthTo.Value);
+        if (costFrom.HasValue)
+            query = query.Where(c => c.Cost >= costFrom.Value);
+        if (costTo.HasValue)
+            query = query.Where(c => c.Cost <= costTo.Value);
+        if (deckType is not null)
+            query = query.Where(c => c.CardDeckType == deckType);
+        return await query.ToListAsync(cancellationToken);
+    }
 
-    // GetByTitle, Update, Delete: ��������� ��������� 
-    // ϳ������: context.Cards.Update(...), context.Cards.Remove(...),
-    //context.SaveChangesAsync(...)
 }
-//Application.Common.Interfaces Domain.Cards Microsoft.EntityFrameworkCore I

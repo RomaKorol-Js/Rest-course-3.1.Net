@@ -28,8 +28,11 @@ public static class ConfigurePersistenceServices
     private static void AddRepositories(this IServiceCollection services)
     {
         services.AddScoped<CardRepository>();
+        services.AddScoped<UserRepository>();
 
         services.AddScoped<ICardRepository>(provider => provider.GetRequiredService<CardRepository>());
         services.AddScoped<ICardQueries>(provider => provider.GetRequiredService<CardRepository>());
+        services.AddScoped<IUserRepository>(provider => provider.GetRequiredService<UserRepository>());
+        services.AddScoped<IUserQueries>(provider => provider.GetRequiredService<UserRepository>());
     }
 }

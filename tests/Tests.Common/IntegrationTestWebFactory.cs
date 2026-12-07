@@ -14,7 +14,7 @@ namespace Tests.Common;
 
 public class IntegrationTestWebFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:latest").WithDatabase("test-cards-db").WithUsername("postgres").WithPassword("postgres").Build(); //check it if error and Json file
+    private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:latest").WithDatabase("test-cards-db").WithUsername("postgres").WithPassword("postgres").Build();
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureTestServices(services =>

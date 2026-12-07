@@ -19,6 +19,10 @@ public class CardsConfiguration : IEntityTypeConfiguration<Card>
         builder.Property(x => x.Cost).HasColumnType("integer").IsRequired();
         builder.Property(x => x.Attack).HasColumnType("integer").IsRequired();
         builder.Property(x => x.Health).HasColumnType("integer").IsRequired();
+        builder.Property(x => x.CardDeckType)
+            .HasConversion(x => x.Value, value => CardDeckType.From(value))
+            .HasColumnType("varchar(50)")
+            .IsRequired();
 
 
         builder.Property(x => x.CreatedAt)

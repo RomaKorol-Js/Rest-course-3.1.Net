@@ -13,6 +13,7 @@ public record CreateCardCommand : IRequest<Either<CardException, Card>>
     public required int Attack {  get; init; }
     public required int Cost { get; init; }
     public required int Health { get; init; }
+    public required CardDeckType CardDeckType { get; init; }
 }
 
 public class CreatCardCommandHandler(ICardRepository cardRepository): IRequestHandler<CreateCardCommand, Either<CardException,Card>>
@@ -31,7 +32,7 @@ public class CreatCardCommandHandler(ICardRepository cardRepository): IRequestHa
     {
         try
         {
-            var card = Card.New(CardId.New(), request.Name, request.Description, request.Cost, request.Attack, request.Health);
+            var card = Card.New(CardId.New(), request.Name, request.Description, request.Cost, request.Attack, request.Health, request.CardDeckType);
             return await cardRepository.Add(card, cancellationToken);
         }
         catch (Exception exception)

@@ -15,6 +15,7 @@ public record UpdateCardCommand : IRequest<Either<CardException, Card>>
     public required int Attack { get; init; }
     public required int Cost { get; init; }
     public required int Health { get; init; }
+    public required CardDeckType CardDeckType { get; init; }
 }
 
 public class UpdateCardCommandHandler(ICardRepository cardRepository) : IRequestHandler<UpdateCardCommand, Either<CardException, Card>>
@@ -43,7 +44,7 @@ public class UpdateCardCommandHandler(ICardRepository cardRepository) : IRequest
     {
         try
         {
-            card.UpdateDetails(request.Name, request.Description, request.Cost, request.Attack, request.Health);
+            card.UpdateDetails(request.Name, request.Description, request.Cost, request.Attack, request.Health, request.CardDeckType);
             return await cardRepository.Update(card, cancellationToken);
         }
         catch (Exception exception)

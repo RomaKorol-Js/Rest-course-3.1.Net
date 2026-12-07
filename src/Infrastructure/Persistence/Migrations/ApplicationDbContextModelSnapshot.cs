@@ -25,13 +25,17 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Cards.Card", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
                     b.Property<int>("Attack")
                         .HasColumnType("integer")
                         .HasColumnName("attack");
+
+                    b.Property<string>("CardDeckType")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("card_deck_type");
 
                     b.Property<int>("Cost")
                         .HasColumnType("integer")
@@ -65,6 +69,43 @@ namespace Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_cards_name");
 
                     b.ToTable("cards", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Users.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("varchar(512)")
+                        .HasColumnName("password");
+
+                    b.HasKey("Id")
+                        .HasName("pk_users");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_users_email");
+
+                    b.ToTable("users", (string)null);
                 });
 #pragma warning restore 612, 618
         }
