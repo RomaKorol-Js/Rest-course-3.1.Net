@@ -71,6 +71,31 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("cards", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Cards.CardImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<Guid>("MainId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("main_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_card_images");
+
+                    b.HasIndex("MainId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_card_images_main_id");
+
+                    b.ToTable("card_images", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -106,6 +131,18 @@ namespace Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_users_email");
 
                     b.ToTable("users", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Cards.CardImage", b =>
+                {
+                    b.HasOne("Domain.Cards.Card", "Main")
+                        .WithOne()
+                        .HasForeignKey("Domain.Cards.CardImage", "MainId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_images_cards_main_id");
+
+                    b.Navigation("Main");
                 });
 #pragma warning restore 612, 618
         }

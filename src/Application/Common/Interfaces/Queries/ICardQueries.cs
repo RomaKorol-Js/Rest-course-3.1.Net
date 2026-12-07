@@ -20,4 +20,5 @@ public interface ICardQueries
         int? costTo,
         CardDeckType? deckType,
         CancellationToken cancellationToken);
+    Task<IReadOnlyList<Card>> GetAllCardsWithoutImages(CancellationToken cancellationToken);
 }

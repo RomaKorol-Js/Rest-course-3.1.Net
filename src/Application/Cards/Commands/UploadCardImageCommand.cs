@@ -1,25 +1,44 @@
-//using Domain.Cards;
-//using MediatR;
-//using Domain.Cards;
+using Domain.Cards;
+using Application.Common.Interfaces.Queries;
+using Application.Common.Interfaces.Repositories;
+using Application.Cards.Exceptions;
+using Domain.Cards;
+using LanguageExt;
+using MediatR;
 
-//namespace Application.Cards.Commands;
+namespace Application.Cards.Commands;
 
-//public record UploadCardImageCommand : IRequest<CardImage>
-//{
-//    public required Stream FileStream { get; init; }
-//}
+public record UploadCardImageCommand : IRequest<Either<CardException, CardImage>>
+{
+    public required Guid CardId { get; init; }
+    public required string FileName { get; init; }
+    public required long FileSize { get; init; }
+    public required Stream? FileStream { get; init; }
+}
 
-//public class UploadCardImageCommandHandler : IRequestHandler<UploadCardImageCommand, CardImage>
-//{
-//    public async Task<CardImage> Handle(UploadCardImageCommand request, CancellationToken cancellationToken)
-//    {
-//        var imageId = CardImageId.New();
-//        var image = CardImage.New(imageId, imageId.ToString());
-//        var directory = Path.GetDirectoryName(image.FilePath)!;
-//        Directory.CreateDirectory(directory);
+public class UploadCardImageCommandHandler(
+    ICardRepository cardRepository,
+    ICardQueries queries) : IRequestHandler<UploadCardImageCommand, Either<CardException, CardImage>>
+{
+    public async Task<Either<CardException, CardImage>> Handle(UploadCardImageCommand request, CancellationToken cancellationToken)
+    {
+        var cardId = new CardId(request.CardId);
+        var cardOption = await queries.GetById(cardId, cancellationToken);
 
-//        await using var output = new FileStream(image.FilePath, FileMode.CreateNew, FileAccess.Write);
-//        await request.FileStream.CopyToAsync(output, cancellationToken);
-//        return image;
-//    }
-//}
+        return await cardOption.MatchAsync(
+            async card =>
+            {
+                try
+                {
+                    var fileName = Path.GetFileName(request.FileName.Replace('\\', '/'));
+                    var image = CardImage.New(CardImageId.New(), fileName, cardId);
+                    return await cardRepository.UploadImageForCard(image, request.FileStream!, cancellationToken);
+                }
+                catch (Exception exception)
+                {
+                    return new CardUnhandledException(cardId, exception);
+                }
+            },
+            () => Task.FromResult<Either<CardException, CardImage>>(new CardNotFoundException(cardId)));
+    }
+}

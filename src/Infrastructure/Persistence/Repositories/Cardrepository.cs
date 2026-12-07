@@ -1,12 +1,13 @@
 using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
+using Application.Common.Interfaces.Storage;
 using Domain.Cards;
 using Microsoft.EntityFrameworkCore;
 using LanguageExt;
 
 namespace Infrastructure.Persistence.Repositories;
 
-public class CardRepository(ApplicationDbContext context) :
+public class CardRepository(ApplicationDbContext context, IFileStorage fileStorage) :
 ICardRepository, ICardQueries
 {
     public async Task<IReadOnlyList<Card>> GetAll(CancellationToken
@@ -47,6 +48,27 @@ cancellationToken);
         context.Cards.Remove(card);
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<CardImage> UploadImageForCard(CardImage image, Stream fileStream, CancellationToken cancellationToken)
+    {
+        var existingImage = await context.CardImages
+            .FirstOrDefaultAsync(x => x.MainId == image.MainId, cancellationToken);
+
+        if (existingImage is null)
+        {
+            await context.CardImages.AddAsync(image, cancellationToken);
+        }
+        else
+        {
+            existingImage.Rename(image.FileName);
+            image = existingImage;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+        await fileStorage.SaveAsync(image.FileName, fileStream, cancellationToken);
+        return image;
+    }
+
     public async Task<IReadOnlyList<Card>> Filter(
         string? name,
         string? description,
@@ -86,5 +108,18 @@ cancellationToken);
             query = query.Where(c => c.CardDeckType == deckType);
         return await query.ToListAsync(cancellationToken);
     }
+    public async Task<IReadOnlyList<Card>> GetAllCardsWithoutImages(
+        CancellationToken cancellationToken)
+    {
+        var cardIdsWithImage = await context.CardImages
+            .AsNoTracking()
+            .Select(x => x.MainId)
 
+            .ToListAsync(cancellationToken);
+
+        return await context.Cards
+            .AsNoTracking()
+            .Where(c => !cardIdsWithImage.Contains(c.Id))
+            .ToListAsync(cancellationToken);
+    }
 }

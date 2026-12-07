@@ -5,7 +5,7 @@ namespace Application.Common.Interfaces.Repositories;
 
 public interface ICardRepository
 {
-	Task<IReadOnlyList<Card>> GetAll(CancellationToken cancellationToken);
+	// Task<IReadOnlyList<Card>> GetAll(CancellationToken cancellationToken);
 	Task<Option<Card?>> GetById(CardId id, CancellationToken cancellationToken);
 	Task<Option<Card?>> GetByName(string Name, CancellationToken cancellationtoken);
     Task<Card> Add(Card card, CancellationToken cancellationToken);
@@ -22,5 +22,5 @@ public interface ICardRepository
 		int? costTo,
 		CardDeckType? deckType,
 		CancellationToken cancellationToken);
-    //Task<CardImage> UploadImage(CardImage image, Stream fileStream, CancellationToken cancellationToken);
+    Task<CardImage> UploadImageForCard(CardImage image, Stream fileStream, CancellationToken cancellationToken);
 }

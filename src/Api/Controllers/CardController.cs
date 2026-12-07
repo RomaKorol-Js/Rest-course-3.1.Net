@@ -86,15 +86,47 @@ public class CardsController(ISender sender, ICardQueries cardQueries) : Control
         var cards = await sender.Send(request, cancellationToken);
         return cards.Select(CardDto.FromDomainModel).ToList();
     }
-    //[HttpPost("upload-image")
-    //public async Task<ActionResult> UploadImage([FromBody] IFormFile imageFile,CancellationToken cancellationToken)
-    //{
-    //    var input = new UploadCardImageCommand
-    //    {
-    //        FileName = imageFile.Name,
-    //        FileStream = imageFile.OpenReadStream()
-    //    };
 
-    //    return Ok();
-    //}
+    [HttpPost("{id:guid}/images")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<CardImageDto>> UploadImageForCard(
+        Guid id,
+        IFormFile? imageFile,
+        CancellationToken cancellationToken)
+    {
+        await using var stream = imageFile?.OpenReadStream();
+
+        var result = await sender.Send(new UploadCardImageCommand
+        {
+            CardId = id,
+            FileName = imageFile?.FileName ?? string.Empty,
+            FileSize = imageFile?.Length ?? 0,
+            FileStream = stream
+        }, cancellationToken);
+
+        return result.Match<ActionResult<CardImageDto>>(
+            image => Ok(CardImageDto.FromDomainModel(image)),
+            error => error.ToObjectResult());
+    }
+    [HttpGet("without-images")]
+    public async Task<ActionResult<IReadOnlyList<CardWithoutImageDto>>> GetAllCardsWithoutImages(
+        CancellationToken cancellationToken)
+    {
+        var cards = await cardQueries.GetAllCardsWithoutImages(cancellationToken);
+
+        var dtos = cards
+            .Select(card => new CardWithoutImageDto(
+                card.Id.Value,
+                card.Name,
+                card.Description,
+                card.Cost,
+                card.Attack,
+                card.Health,
+                card.CardDeckType,
+                card.CreatedAt,
+                null))
+            .ToList();
+
+        return Ok(dtos);
+    }
 }
