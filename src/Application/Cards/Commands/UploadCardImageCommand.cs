@@ -2,7 +2,6 @@ using Domain.Cards;
 using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Application.Cards.Exceptions;
-using Domain.Cards;
 using LanguageExt;
 using MediatR;
 

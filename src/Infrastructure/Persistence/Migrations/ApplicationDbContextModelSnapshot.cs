@@ -133,6 +133,31 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Users.UserProfilePicture", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<Guid>("MainId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("main_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_profile_picture");
+
+                    b.HasIndex("MainId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_profile_picture_main_id");
+
+                    b.ToTable("user_profile_picture", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Cards.CardImage", b =>
                 {
                     b.HasOne("Domain.Cards.Card", "Main")
@@ -141,6 +166,18 @@ namespace Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_card_images_cards_main_id");
+
+                    b.Navigation("Main");
+                });
+
+            modelBuilder.Entity("Domain.Users.UserProfilePicture", b =>
+                {
+                    b.HasOne("Domain.Users.User", "Main")
+                        .WithOne()
+                        .HasForeignKey("Domain.Users.UserProfilePicture", "MainId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_profile_picture_users_main_id");
 
                     b.Navigation("Main");
                 });

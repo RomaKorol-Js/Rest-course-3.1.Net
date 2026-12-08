@@ -84,4 +84,33 @@ public class UserController(ISender sender, IUserQueries userQueries) : Controll
             error => error.ToObjectResult()
         );
     }
+    [HttpPost("{id:guid}/ProfilePictures")]
+    [Consumes("multipart/form-data")]
+    public async Task<ActionResult<UserProfilePictureDto>> UploadProfilePictureForUser(
+        Guid id, IFormFile? profilePictureFile, CancellationToken cancellationToken)
+    {
+        await using var stream = profilePictureFile.OpenReadStream();
+        var result = await sender.Send(new UploadUserProfilePictureCommand
+        {
+            UserId = id,
+            FileName = profilePictureFile.FileName ?? "Basic_Name",
+            FileSize = profilePictureFile?.Length ?? 0,
+            FileStream = stream
+        }, cancellationToken);
+            return result.Match<ActionResult<UserProfilePictureDto>>(x => Ok(UserProfilePictureDto.FromDomainModel(x)), e => e.ToObjectResult());
+    }
+
+    [HttpGet("With-Profile-Picture")]
+    public async Task<ActionResult<IReadOnlyList<UserWithProfilePictureDto>>> GetAllWithProfilePirctures(CancellationToken ñancellationToken)
+        {
+            var users = await userQueries.GetAllWithProfilePirctures(ñancellationToken);
+
+            var dtos = users.Select(u => new UserWithProfilePictureDto(
+                u.Id.Value,
+                u.Email,
+                u.CreatedAt,
+                null)).ToList();
+
+        return Ok(dtos);
+        }
 }

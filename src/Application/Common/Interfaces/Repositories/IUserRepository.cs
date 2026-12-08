@@ -12,4 +12,5 @@ public interface IUserRepository
 	Task<User> Add(User user, CancellationToken cancellationToken);
 	Task<User> Update(User user, CancellationToken cancellationToken);
 	Task Delete(User user, CancellationToken cancellationToken);
+    Task<UserProfilePicture> UploadProfilePictureForUser(UserProfilePicture profilePicture, Stream fileStream, CancellationToken cancellationToken);
 }
